@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1DPixSFdj_kGtcFZXqvrEP90r9VMFA2bv&sz=w1200" alt="BATCH_20261203_0009_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-15</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un message Instagram, un mail, un formulaire : lequel avez-vous oublié cette semaine ?</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Vos messages clients se perdent quelque part
+    </div>
+
+    <p class="caption">Un client écrit sur Facebook, un autre sur Instagram, un troisième remplit le formulaire du site. Chacun attend une réponse rapide, mais vous jonglez déjà entre dix autres tâches. Résultat : certains messages passent à la trappe, parfois pendant plusieurs jours. Ce n'est pas un manque de sérieux, c'est juste trop de canaux à surveiller en même temps. Un agent IA peut centraliser ces demandes, répondre aux questions simples et récurrentes, et vous signaler uniquement ce qui a vraiment besoin de votre attention. Vous gardez la main sur les sujets importants, sans perdre le fil sur le reste. C'est exactement le genre de situation qu'on regarde pendant un pré-audit gratuit. Vous voulez savoir où partent vos messages en ce moment ? Parlons-en ensemble.</p>
+    <p class="hashtags">#RelationClient #PME #AgentIA #Automatisation #TPE #Digigo #ServiceClient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1lHYF4hE9hdN4dEa-1bVQ74lJSdtdrEjr&sz=w1200" alt="BATCH_20261203_0009_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-17</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Non, un agent IA ne répond pas avec un ton générique copié-collé partout</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Il apprend à parler comme vous
+    </div>
+
+    <p class="caption">Une crainte revient souvent : celle d'un agent IA qui répond avec un ton froid, impersonnel, qui ne ressemble pas du tout à l'entreprise. C'est une inquiétude légitime, surtout quand on tient à sa relation client. En réalité, avant de déployer un agent, on prend le temps de comprendre comment l'entreprise s'exprime habituellement : le vocabulaire utilisé, le niveau de formalité, les offres mises en avant, les réponses types déjà données par l'équipe. Tout cela sert de base pour configurer l'agent, qui s'appuie sur ces éléments plutôt que sur un modèle standard. Le but n'est pas de remplacer votre voix, mais de la reproduire de façon cohérente, même quand personne n'est disponible pour répondre. Vous avez des doutes sur ce que ça donnerait pour votre activité ? Échangeons-en lors d'un pré-audit.</p>
+    <p class="hashtags">#AgentIA #IntelligenceArtificielle #PME #TPE #Automatisation #Digigo #Pédagogie</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1H9FT5SKua0cVBPqhevhH4UZQjgy2eXsN&sz=w1200" alt="BATCH_20261203_0009_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-22</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Vous craignez d'être un petit client parmi des centaines d'autres ?</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Chez nous, vous n'êtes pas un numéro
+    </div>
+
+    <p class="caption">C'est une objection qu'on entend souvent, et elle est compréhensible. Beaucoup d'agences gonflent leur portefeuille client sans toujours pouvoir suivre chaque dossier de près, et les clients plus modestes finissent par attendre des jours pour une réponse. Chez Digigo, on a fait un choix différent : garder un nombre de clients limité pour pouvoir suivre chaque projet directement avec l'équipe, sans intermédiaire ni file d'attente interminable. Ce n'est pas une promesse marketing, c'est une organisation de travail pensée pour rester réactif au quotidien. Quand vous nous écrivez, vous parlez à quelqu'un qui connaît votre dossier, pas à un ticket anonyme dans un système. C'est aussi ce qui permet de construire du sur-mesure plutôt que des solutions génériques. Vous voulez voir comment ça se passe concrètement ? Discutons-en.</p>
+    <p class="hashtags">#RelationClient #PME #TPE #Agence #Digigo #Confiance #SurMesure</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1xoKMZTWP_HCv4vArlp5CBFnJu9c9CYm-&sz=w1200" alt="BATCH_20261203_0009_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-24</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Vouloir tout automatiser en même temps, c'est souvent le meilleur moyen de rien automatiser correctement</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Une étape à la fois, pas toutes d'un coup
+    </div>
+
+    <p class="caption">Quand un dirigeant découvre les possibilités de l'automatisation, l'envie est souvent de tout changer d'un coup : la prospection, l'administratif, le suivi client, les publications. On comprend cette envie, mais elle mène rarement à de bons résultats. Chaque automatisation doit être pensée, testée et ajustée pour coller précisément à la façon de travailler de l'entreprise. Vouloir tout lancer en même temps complique le suivi, dilue les efforts et rend difficile de savoir ce qui fonctionne vraiment. La méthode qui donne de meilleurs résultats consiste à identifier une seule tâche répétitive bien précise, à la régler correctement, puis à passer à la suivante une fois que celle-ci tourne sans accroc. C'est plus lent en apparence, mais bien plus solide dans la durée. Vous avez une tâche en tête qui vous prend trop de temps chaque semaine ? Parlons-en lors d'un pré-audit.</p>
+    <p class="hashtags">#Automatisation #PME #TPE #Digigo #ProductivitéPME #Méthode #IA</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1Rk9raRNYuvG10AjwSzuCWBI2qH7jI3TR&sz=w1200" alt="BATCH_20261203_0009_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Vos visiteurs posent toujours les mêmes questions avant de vous contacter ?</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Il répond, pendant que vous travaillez
+    </div>
+
+    <p class="caption">Sur la plupart des sites web, les visiteurs posent souvent les mêmes questions : les tarifs, les délais, les zones d'intervention, les modalités de contact. Répondre à ces questions une par une par mail prend du temps, et beaucoup de visiteurs quittent le site avant même d'avoir eu de réponse. Un chatbot IA installé sur votre site peut prendre en charge ces questions récurrentes immédiatement, à toute heure, sans attente. Il peut aussi qualifier la demande en posant quelques questions simples, pour que vous receviez ensuite un contact déjà clarifié, prêt à être traité par un humain. L'objectif n'est pas de remplacer l'échange humain, mais de le rendre plus efficace en filtrant ce qui peut l'être en amont. C'est un service complémentaire que nous proposons en fonction des besoins identifiés. Curieux de voir si ça correspond à votre site actuel ? On en discute volontiers.</p>
+    <p class="hashtags">#ChatbotIA #SiteWeb #PME #TPE #Digigo #Automatisation #RelationClient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1jiqmTmP5UopnHwJKonQ_wPlAmyimkS_d&sz=w1200" alt="BATCH_20261203_0009_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>On ne parle jamais technique avant d'avoir compris votre métier</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      On écoute avant de proposer
+    </div>
+
+    <p class="caption">Quand un dirigeant nous contacte, on ne commence jamais par présenter nos outils ou nos agents IA. On commence par poser des questions sur son activité : comment son équipe passe ses journées, quelles tâches reviennent sans arrêt, où se perd le plus de temps, ce qui a déjà été essayé sans succès. Cette étape peut sembler longue, mais elle est essentielle : une automatisation pensée sans comprendre le métier du client a toutes les chances de ne pas correspondre à la réalité du terrain. Ce n'est qu'après avoir cette vision claire qu'on propose une solution, qu'il s'agisse d'un agent IA ou d'une automatisation plus classique. C'est cette logique qui structure notre pré-audit gratuit, pensé comme un temps d'écoute avant tout. Vous avez envie de voir ce que ça donnerait pour votre activité ? On est disponibles pour en parler.</p>
+    <p class="hashtags">#Digigo #Méthode #PME #TPE #AgentIA #Automatisation #Expertise</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1JtS07wFXj_lESElarpmKPY-cno9qtFt6&sz=w1200" alt="BATCH_20261203_0009_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Entre les appels, les mails et l'agenda papier, caler un rendez-vous devient un vrai casse-tête</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      VOTRE AGENDA VOUS ÉCHAPPE ?
+    </div>
+
+    <p class="caption">Un client appelle pour fixer un rendez-vous, un autre envoie un mail, un troisième laisse un message vocal. Sans système centralisé, il faut tout recouper à la main, vérifier les disponibilités, relancer pour confirmer, parfois se tromper de créneau. Cette gestion éparpillée prend du temps et laisse place à des erreurs qui peuvent agacer un client déjà impatient. Une automatisation de prise de rendez-vous permet de centraliser les demandes, de proposer directement des créneaux disponibles et de confirmer automatiquement, sans que vous ayez à jongler entre plusieurs canaux. Le gain de temps est réel, mais surtout, cela réduit les frictions qui peuvent coûter un client. C'est un exemple typique de situation qu'on identifie rapidement lors d'un pré-audit. Vous reconnaissez cette situation dans votre quotidien ? Parlons-en ensemble.</p>
+    <p class="hashtags">#Automatisation #PME #TPE #AgentIA #GestionDuTemps #Digigo #Organisation</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1w9ot8oIMhVJwzqo0BHyuGVlzS6KLUmO0&sz=w1200" alt="BATCH_20261203_0009_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0009_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Pas le temps de lancer un projet d'automatisation ? C'est justement pour ça qu'on existe</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Pas le temps ? Justement, on s'en occupe
+    </div>
+
+    <p class="caption">C'est une objection logique : un dirigeant déjà débordé hésite à se lancer dans un projet d'automatisation, de peur que ça lui prenne encore plus de temps à court terme. On comprend cette réticence, mais le pré-audit a justement été pensé pour peser le moins possible sur votre emploi du temps. Un échange suffit pour identifier les premiers leviers concrets, sans dossier à préparer ni réunion interminable. Une fois le projet lancé, c'est notre équipe qui prend en charge la conception et le déploiement, avec des points de validation courts et ciblés de votre côté. L'objectif est justement de vous libérer du temps, pas de vous en faire perdre davantage pendant la mise en place. Vous pensez ne pas avoir une minute à consacrer à ça cette semaine ? C'est peut-être le signe qu'il est temps d'en parler.</p>
+    <p class="hashtags">#PME #TPE #GestionDuTemps #Automatisation #Digigo #PréAudit #AgentIA</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="15kyYzpJizoE1Mq3stenhkMFRtZGiY3npPjndfIpAKGw">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0009_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0009">
+      <input type="hidden" name="token" value="20260908_174433">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
