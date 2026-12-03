@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1AdWgOcXMRukBEw0FFPEjgPsUjZ0ExAGn&sz=w1200" alt="BATCH_20261203_0023_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-15</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Ce que vous ne voyez jamais, mais qui fait toute la différence</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Ce qui change vraiment votre quotidien
+    </div>
+
+    <p class="caption">Une toiture vérifiée après les pluies, un prestataire coordonné pour une petite réparation, un entretien discret qui évite les mauvaises surprises : ce sont ces gestes invisibles qui composent notre quotidien aux côtés des propriétaires. Notre rôle n'est pas seulement de gérer un bien, mais de l'anticiper. Chaque détail compte pour que vous puissiez profiter de votre propriété l'esprit tranquille, sans avoir à y penser en permanence. C'est cette présence constante sur le terrain qui fait la différence entre une gestion à distance et un véritable accompagnement de proximité. Si vous vous demandez ce qui se cache derrière une gestion sereine de votre bien, n'hésitez pas à nous écrire pour en discuter.</p>
+    <p class="hashtags">#ConciergerieImmobiliere #Herault #ValleeDeLHerault #GestionLocative #PicSaintLoup #Montpellier #ProprietaireSerein</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1Hsy4tqS4EgXykAlI57roAMjAeGbVVuae&sz=w1200" alt="BATCH_20261203_0023_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-17</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un tarif, ça s'explique, ça ne se devine pas</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un tarif, ça s'explique vraiment
+    </div>
+
+    <p class="caption">La question du prix revient souvent, et c'est bien normal. Chez nous, chaque tarif repose sur des éléments précis : la fréquence des visites, la nature des prestations coordonnées, le temps consacré au suivi administratif et la disponibilité de notre équipe sur le terrain. Pas de forfait flou ni de ligne mystère, mais une structure claire qui reflète le travail réellement effectué autour de votre bien. Notre objectif n'est pas de vous convaincre à tout prix, mais de vous permettre de comprendre exactement ce que vous financez et pourquoi. La transparence fait partie de notre méthode, tout simplement. Pour en savoir plus sur notre façon de construire un accompagnement sur-mesure, parlons-en ensemble.</p>
+    <p class="hashtags">#Transparence #ConciergerieHerault #GestionImmobiliere #Montpellier #PicSaintLoup #ConfianceEtFiabilite</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1i9gnPHxrjuKMFr8VjOSPVe_4FJ9swxvk&sz=w1200" alt="BATCH_20261203_0023_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-22</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Il y a des coins du Pic Saint-Loup qu'on ne trouve pas sur une carte touristique</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Les coins que seuls les habitués connaissent
+    </div>
+
+    <p class="caption">Certains hameaux de la zone restent discrets, connus surtout de ceux qui y vivent ou qui les arpentent régulièrement. Cette connaissance fine du terrain, acquise au fil du temps, n'est pas qu'une question d'attachement à la région : elle sert directement la gestion des biens dont nous avons la charge. Savoir où se trouve le bon artisan le plus proche, connaître les spécificités d'un quartier ou anticiper les conditions d'accès en cas d'intempéries, c'est ce qui permet de réagir vite quand un propriétaire est loin de chez lui. Ancrage local ne veut pas dire folklore, cela veut dire efficacité au quotidien. Et vous, connaissez-vous bien votre secteur ? Partagez-nous vos coins préférés en commentaire.</p>
+    <p class="hashtags">#PicSaintLoup #Herault #AncrageLocal #ValleeDeLHerault #ConciergerieImmobiliere #VieLocale</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=16rtDqQSh4cAghLg3m5478bbTRdLYxBpM&sz=w1200" alt="BATCH_20261203_0023_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-24</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Les villages de la vallée ont leur propre magie à Noël</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      La magie de Noël en Occitanie
+    </div>
+
+    <p class="caption">Il y a quelque chose de particulier dans l'atmosphère des petits villages de la Vallée de l'Hérault en cette période. Les ruelles décorées, les vitrines illuminées, une ambiance chaleureuse qui rappelle pourquoi cette région compte autant pour celles et ceux qui y vivent ou y possèdent un bien. C'est aussi dans ces moments simples que l'on mesure l'attachement sincère que l'on porte à ce territoire, bien au-delà de notre activité professionnelle. Notre quotidien est fait de ces rencontres et de ces paysages qui changent avec les saisons. Quel est votre village préféré pour profiter de l'esprit des fêtes dans l'Hérault ? Dites-le nous en commentaire.</p>
+    <p class="hashtags">#ValleeDeLHerault #Herault #VieLocale #NoelEnOccitanie #PicSaintLoup #Montpellier</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1ZPkGchPJ3NvDP6vAss4BjPRYIJ3doxgc&sz=w1200" alt="BATCH_20261203_0023_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un bien vide en hiver n'est jamais un bien oublié</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un bien vide n'est jamais oublié
+    </div>
+
+    <p class="caption">Pendant les périodes creuses, quand un propriétaire s'absente plusieurs semaines, notre travail ne s'arrête pas pour autant. Des vérifications régulières sont effectuées sur place : état général du bien, fonctionnement du chauffage, absence de dégâts liés au froid ou à l'humidité, contrôle des accès. Ces passages, discrets mais réguliers, permettent de détecter rapidement le moindre imprévu avant qu'il ne devienne un problème. C'est cette continuité dans la surveillance qui distingue un suivi réel d'une simple promesse sur papier. L'hiver ne met pas notre vigilance en pause, bien au contraire. Pour savoir comment nous adaptons notre suivi selon les saisons, n'hésitez pas à nous contacter.</p>
+    <p class="hashtags">#GestionImmobiliere #ConciergerieHerault #Confiance #ValleeDeLHerault #Securite #Montpellier</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1TB_KMjrWqXRbHAVtVXuSm4DG-pjJzKDQ&sz=w1200" alt="BATCH_20261203_0023_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Chaque saison commence par une inspection, pas par de l'improvisation</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Chaque saison commence par une inspection
+    </div>
+
+    <p class="caption">Avant chaque nouvelle saison, nous procédons à une inspection complète de chaque bien dont nous avons la charge. Vérification des équipements, contrôle des éléments extérieurs, état des installations sensibles aux changements climatiques : rien n'est laissé au hasard. Cette étape permet d'anticiper les besoins d'entretien et d'éviter les mauvaises surprises une fois la saison bien entamée. C'est une méthode que nous appliquons avec la même rigueur à chaque fois, parce que la fiabilité se construit dans la constance, pas dans l'improvisation. Cette inspection fait partie intégrante de notre engagement envers les propriétaires qui nous font confiance tout au long de l'année. Pour en savoir plus sur notre méthode de suivi, contactez-nous.</p>
+    <p class="hashtags">#ConfianceEtFiabilite #ConciergerieImmobiliere #Herault #GestionLocative #Methode #PicSaintLoup</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1cye183ZkhT7wV6OQTInSOajUzifpJyoG&sz=w1200" alt="BATCH_20261203_0023_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un visage, un nom, une personne qui connaît votre bien par cœur</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un interlocuteur unique, une relation durable
+    </div>
+
+    <p class="caption">Beaucoup de propriétaires nous le disent : ce qui compte le plus, c'est de pouvoir parler à la même personne à chaque fois. Pas un service générique, pas un numéro dans une file d'attente, mais un interlocuteur qui connaît l'historique du bien, ses spécificités et les attentes précises du propriétaire. Cette continuité dans la relation change tout, surtout quand un imprévu survient et qu'il faut réagir vite. Elle permet aussi de construire une vraie confiance dans la durée, basée sur la connaissance mutuelle plutôt que sur des échanges ponctuels et impersonnels. C'est ce lien de proximité que nous cherchons à préserver avec chaque propriétaire accompagné. Et vous, qu'attendez-vous d'un interlocuteur de confiance ? Partagez votre avis en commentaire.</p>
+    <p class="hashtags">#ProximiteHumaine #ConciergerieHerault #RelationDeConfiance #Montpellier #ValleeDeLHerault</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1ZwN8hA249tEiNQ_9OQxRmYk4xrZ04hFt&sz=w1200" alt="BATCH_20261203_0023_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0023_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Après une première année, ce propriétaire a fait un choix clair</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Une confiance renouvelée, année après année
+    </div>
+
+    <p class="caption">Après une première année d'accompagnement, un propriétaire nous a partagé ce qui l'a convaincu de poursuivre avec nous : la réactivité face aux imprévus, la clarté des échanges et la transparence sur chaque intervention réalisée sur son bien. Ce genre de retour compte énormément pour nous, car il confirme que notre méthode, basée sur la rigueur et la proximité, répond vraiment aux attentes des propriétaires exigeants. Ce n'est pas une promesse marketing, c'est le résultat d'un travail construit mois après mois, avec une attention constante portée aux détails. La confiance ne se décrète pas, elle se construit dans la durée et se confirme par des choix comme celui-ci. Si vous souhaitez échanger sur votre propre projet, nous sommes disponibles pour en discuter.</p>
+    <p class="hashtags">#TemoignageClient #ConfianceDuree #ConciergerieImmobiliere #Herault #Montpellier #Fidelite</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YIapGEtsznpb9OvdAC39wgaioGYRStMhGSZzA6OrSlU">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0023_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0023">
+      <input type="hidden" name="token" value="20261105_212055">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
