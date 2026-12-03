@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=11CHafy7uCohuf5boIfHUo8vlDcStels7&sz=w1200" alt="BATCH_20261203_0018_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-15</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Pourquoi tous les artisans ne travaillent pas avec nous</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Tous les artisans ne sont pas sélectionnés
+    </div>
+
+    <p class="caption">Confier son logement à une conciergerie, c'est aussi confier la confiance que l'on accorde aux personnes qui y interviennent. Avant de collaborer avec un prestataire de ménage ou un artisan, plusieurs critères sont vérifiés : la fiabilité dans les délais, la qualité du travail fourni et la régularité des interventions. Cette sélection rigoureuse permet d'assurer une prestation constante, séjour après séjour, sans mauvaise surprise pour le propriétaire. Ce n'est pas une question de chance, mais d'organisation et de suivi dans la durée. Chaque partenaire est évalué régulièrement pour garantir que le niveau de service reste à la hauteur de ce qui est attendu. Vous souhaitez en savoir plus sur la façon dont votre logement serait pris en charge ? N'hésitez pas à poser vos questions en commentaire.</p>
+    <p class="hashtags">#conciergerie #locationcourtedurée #estparisien #leperreuxsurmarne #confiance #gestionlocative #airbnbhost</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1mLtt673bFs2j_7ZYEoX5b6QaeNf-XC9K&sz=w1200" alt="BATCH_20261203_0018_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-17</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Au Perreux-sur-Marne, les voyageurs ne cherchent pas tous la même chose</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Au Perreux, chaque voyageur a ses attentes
+    </div>
+
+    <p class="caption">Le Perreux-sur-Marne attire un profil de voyageurs assez particulier, entre proximité de Paris, cadre résidentiel agréable et accès facile aux transports. Les logements les plus recherchés sont souvent ceux qui offrent calme et praticité, à destination de familles ou de professionnels en déplacement. Connaître ces attentes permet d'adapter la présentation d'un logement et d'anticiper les besoins des voyageurs qui y séjournent. Cette connaissance fine du secteur ne s'improvise pas, elle se construit avec le temps et l'observation du terrain. C'est ce type de détails qui fait la différence dans l'accompagnement d'un propriétaire. Vous avez un logement au Perreux-sur-Marne et vous vous interrogez sur son potentiel ? Parlons-en ensemble.</p>
+    <p class="hashtags">#leperreuxsurmarne #marnelavallee #locationsaisonnière #estparisien #conciergerie #airbnb #immobilierlocatif</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1BeQpOsrY-3JuwVfQzLyQaRhFrtbRFWfk&sz=w1200" alt="BATCH_20261203_0018_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-22</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Ce qui est inclus dans l'accompagnement, sans zone d'ombre</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Ce qui est inclus, sans zone d'ombre
+    </div>
+
+    <p class="caption">Beaucoup de propriétaires hésitent à déléguer par peur de ne pas savoir exactement ce qui est pris en charge. C'est une question légitime, et la réponse doit être claire. L'accompagnement couvre la remise et la récupération des clés, l'accueil des voyageurs, la coordination des prestations comme le ménage ou le suivi des artisans, ainsi qu'un suivi régulier du logement. Les services comme le check-in anticipé, le check-out tardif ou la réservation de restaurant viennent compléter cette base selon les besoins de chacun. Il n'y a pas de formule standard imposée, chaque accompagnement est adapté à la situation du propriétaire. La transparence sur ce périmètre permet d'éviter toute ambiguïté dès le départ. Vous avez une question sur ce qui serait inclus pour votre logement ? Écrivez-le en commentaire.</p>
+    <p class="hashtags">#conciergerie #locationcourtedurée #transparence #estparisien #airbnbhost #gestionsaisonnière #confiance</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1vvWkbptdz7GlL2tiu7-3-iDmELriZ3UM&sz=w1200" alt="BATCH_20261203_0018_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-24</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Partir en vacances pendant que votre logement accueille des voyageurs</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Partez sereinement, votre logement reste suivi
+    </div>
+
+    <p class="caption">Pendant les fêtes, beaucoup de propriétaires souhaitent eux-mêmes profiter de quelques jours de repos, sans pour autant interrompre la location de leur logement. C'est justement l'intérêt d'une prise en charge complète des séjours : l'accueil des voyageurs, la coordination du ménage et le suivi du logement continuent, même en votre absence. Vous n'avez pas besoin d'être joignable à chaque instant ni de gérer les imprévus à distance. Le logement reste suivi avec la même rigueur que si vous étiez sur place. Cette organisation permet de concilier location active et moments de vraie déconnexion. Vous partez bientôt et vous vous demandez comment organiser vos séjours en votre absence ? Contactez-nous pour en discuter.</p>
+    <p class="hashtags">#conciergerie #locationcourtedurée #tranquillité #estparisien #airbnbhost #gainDetemps #sérénité</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1bf216wRYLRb9btVZCZ1QjG7GrzwnjKEs&sz=w1200" alt="BATCH_20261203_0018_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Avant chaque arrivée, une vérification complète du logement</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Chaque détail vérifié avant votre arrivée
+    </div>
+
+    <p class="caption">Avant qu'un voyageur ne franchisse la porte, plusieurs étapes sont nécessaires pour s'assurer que tout est en ordre. Vérification du bon fonctionnement des équipements, contrôle de la propreté après le passage du prestataire de ménage, rangement des espaces communs, et préparation des éléments d'accueil si besoin. Ces vérifications permettent de limiter les imprévus une fois le voyageur arrivé et de garantir une expérience cohérente avec ce qui a été annoncé. C'est un travail discret, mais essentiel, qui se répète avant chaque check-in. Ce sont ces détails, souvent invisibles pour le propriétaire, qui contribuent à la tranquillité d'esprit recherchée. Vous souhaitez comprendre comment se déroule la préparation de votre logement ? N'hésitez pas à nous écrire.</p>
+    <p class="hashtags">#conciergerie #coulisses #locationcourtedurée #estparisien #airbnbhost #ménage #organisation</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1jNTNLslBw9Po0P6yoFb5LZsF_2hjkS3t&sz=w1200" alt="BATCH_20261203_0018_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Avant de vous lancer, posez-vous ces quelques questions</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      3 questions avant de vous lancer
+    </div>
+
+    <p class="caption">En cette fin d'année, certains propriétaires réfléchissent à se lancer dans la location courte durée pour 2027. Avant de franchir le pas, quelques questions méritent d'être posées. Votre logement est-il situé dans une zone adaptée à ce type de location ? Avez-vous le temps de gérer les échanges avec les voyageurs et la coordination du ménage ? Êtes-vous informé des démarches administratives à prévoir ? Ces questions permettent d'évaluer sereinement si votre situation correspond à ce type de projet, et surtout de savoir où un accompagnement peut réellement vous simplifier la vie. Il n'y a pas de bonne ou de mauvaise réponse, seulement une situation à clarifier avant de se lancer. Vous hésitez encore sur la faisabilité de votre projet ? Échangeons-en ensemble.</p>
+    <p class="hashtags">#locationcourtedurée #nouveaupropriétaire #estparisien #conciergerie #airbnbhost #projetlocatif #accompagnement</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1tbjAL6ZLiN70Q43v8ZZya8D29b43Vbib&sz=w1200" alt="BATCH_20261203_0018_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Les démarches administratives, un accompagnement au quotidien</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un accompagnement pas à pas, en toute sérénité
+    </div>
+
+    <p class="caption">La location courte durée implique certaines obligations légales, comme la déclaration en mairie ou le respect de la réglementation locale. Ces démarches peuvent sembler contraignantes pour un propriétaire qui découvre ce type de location, surtout en parallèle d'une activité professionnelle. L'accompagnement proposé permet d'être guidé pas à pas dans ces formalités, afin d'éviter les oublis ou les erreurs qui pourraient avoir des conséquences. Il ne s'agit pas de remplacer les démarches officielles, mais d'apporter un soutien concret pour les comprendre et les réaliser sereinement. Ce suivi s'inscrit dans la durée, au fil des éventuelles évolutions réglementaires. Vous avez des interrogations sur les démarches à effectuer pour votre logement ? Posez vos questions en commentaire.</p>
+    <p class="hashtags">#locationcourtedurée #formalitéslégales #estparisien #conciergerie #airbnbhost #accompagnement #réglementation</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1YKo-r5GRCuj-4GQKtAm5F6pwBO8HBo5n&sz=w1200" alt="BATCH_20261203_0018_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0018_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un interlocuteur à deux pas de chez vous, plutôt qu'à distance</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un interlocuteur à deux pas de chez vous
+    </div>
+
+    <p class="caption">Quand on possède un logement au Perreux-sur-Marne, à Villiers-sur-Marne, Nogent-sur-Marne ou Bry-sur-Marne, avoir une personne disponible sur place change beaucoup de choses. En cas d'imprévu, de question d'un voyageur ou de besoin d'intervention rapide, la proximité permet une réactivité que la gestion à distance ne permet pas toujours. Cette présence locale facilite aussi la coordination avec les artisans et prestataires du secteur, qui sont connus et déjà identifiés. C'est un gain de réactivité et de sérénité pour le propriétaire, qui sait qu'une personne de confiance peut se déplacer rapidement si nécessaire. Cet ancrage local fait partie intégrante de la façon de travailler au quotidien. Vous souhaitez un interlocuteur de proximité pour votre logement dans l'Est Parisien ? Contactez-nous pour en parler.</p>
+    <p class="hashtags">#estparisien #leperreuxsurmarne #nogentsurmarne #brysurmarne #villierssurmarne #conciergerie #proximité</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1JWr_YEXnXJ5Rx-gORipIE_QL195G3BZp81RiPOIH-f8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0018_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0018">
+      <input type="hidden" name="token" value="20261006_151808">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
