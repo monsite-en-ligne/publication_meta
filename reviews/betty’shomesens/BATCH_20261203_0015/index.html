@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1VRST63PuFUoaOW96_sFJ-JHBJQVRQ3ts&sz=w1200" alt="BATCH_20261203_0015_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-15</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Mes trois coups de cœur de Noël dans la région</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Mes 3 coups de cœur de Noël
+    </div>
+
+    <p class="caption">Décembre, c'est la période où la région se pare de ses plus belles lumières. Il y a ce petit marché de Noël que j'aime conseiller pour ses chalets en bois et son vin chaud, cette patinoire en plein air parfaite pour les familles, et cette balade illuminée que les couples adorent faire en fin de journée. Ce sont des adresses que je recommande naturellement à mes voyageurs, selon ce qu'ils recherchent pour leur séjour. Prendre le temps de connaître la région, c'est aussi ça, offrir une expérience qui ne s'arrête pas à la porte du logement. Et vous, quel type d'ambiance de Noël préférez-vous : marché animé ou balade au calme ? Dites-le moi en commentaire.</p>
+    <p class="hashtags">#marchédenoël #escapadenoël #conciergerie #séjourenfamille #voyageenfrance #noël2026 #découverterégion</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=15nZg1KDh19n7DuGhzG2wb2Xk81Q4AV9D&sz=w1200" alt="BATCH_20261203_0015_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-17</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Trois détails qui changent tout dans un accueil</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Trois détails qui changent tout
+    </div>
+
+    <p class="caption">Pour un séjour récent, j'ai ajouté trois petites attentions qui n'étaient pas prévues au départ : une playlist adaptée à l'ambiance souhaitée par les voyageurs, un plan dessiné à la main avec mes adresses préférées, et un message de bienvenue qui évoquait directement leur occasion de séjour. Rien d'extraordinaire, juste de l'écoute et du temps pris pour comprendre ce qui compterait vraiment pour eux. C'est ça, le sur mesure : ne pas appliquer une formule identique à tout le monde, mais ajuster chaque détail selon la personne qui va vivre le séjour. C'est ce qui fait la différence entre un accueil qu'on oublie et un accueil dont on se souvient. Et vous, quelle attention vous marquerait le plus en arrivant quelque part ?</p>
+    <p class="hashtags">#accueilsurmesure #expériencevoyageur #conciergerie #hospitalité #séjourpersonnalisé #détailsquicomptent</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1axQ8kUjHzzFrN24tdOqzVhI5QK_Sss2Q&sz=w1200" alt="BATCH_20261203_0015_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-22</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Les yeux des enfants face au sapin, ça n'a pas de prix</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Les yeux des enfants face au sapin
+    </div>
+
+    <p class="caption">En ouvrant la porte, la famille a tout de suite remarqué le petit sapin décoré dans le salon. Mais ce sont surtout les enfants qui ont découvert, posés près de leurs lits, des petits carnets d'activités pensés spécialement pour eux, avec des jeux et des dessins sur le thème de Noël. Un moment simple, mais qui a transformé l'arrivée en vrai souvenir de vacances. Ce genre de détail demande peu de temps, mais beaucoup d'attention à ce qui fait plaisir à chacun, petits comme grands. C'est exactement ce que j'aime apporter : des séjours qui marquent, sans artifice inutile. Et vous, quel souvenir de Noël en voyage vous a le plus marqué enfant ?</p>
+    <p class="hashtags">#noëlenfamille #séjourdenoël #momentenfant #conciergerie #expériencevoyageur #vacancesdenoël</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=174WErab4uDcfYabTYozS44Po7QBpvPpG&sz=w1200" alt="BATCH_20261203_0015_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-24</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>La veille de Noël, je fais une dernière tournée</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      La dernière tournée avant Noël
+    </div>
+
+    <p class="caption">Avant chaque arrivée de ce 24 décembre, j'ai fait un dernier tour des logements pour vérifier que tout était parfait : la décoration bien en place, les petites attentions de saison déposées, et un dernier coup d'œil pour m'assurer que rien ne manquait. C'est un moment que j'aime particulièrement, celui où je me mets à la place des voyageurs qui vont pousser la porte quelques heures plus tard. Je pense à leur fatigue du voyage, à leur envie de retrouver un cocon chaleureux, et j'ajuste les derniers détails en conséquence. Ce sont ces instants, discrets mais essentiels, qui donnent tout son sens à mon métier. Joyeuses fêtes à tous ceux qui, comme moi, préparent encore les derniers détails ce soir.</p>
+    <p class="hashtags">#coulisses #veillebeillenoël #conciergerie #joyeuxnoël #préparatifs #hospitalité #métierdepassion</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1liIMkvRklJVvah7YQnFfhMc50dtKR8Dj&sz=w1200" alt="BATCH_20261203_0015_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Perdre le contact avec ses voyageurs, une crainte légitime</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Le lien reste entre vos mains
+    </div>
+
+    <p class="caption">C'est une question que l'on me pose souvent : en confiant l'accueil à quelqu'un d'autre, est-ce qu'on perd ce lien avec les personnes qui séjournent dans son logement ? Je comprends tout à fait cette inquiétude, surtout quand on a mis du cœur à ouvrir son bien aux voyageurs. En réalité, je m'adapte toujours aux souhaits du propriétaire : certains préfèrent rester en retrait, d'autres souhaitent garder un petit mot de bienvenue personnel ou être informés après chaque séjour. Rien n'est figé, tout se construit ensemble selon ce qui vous correspond. Mon rôle est d'être présente pour que tout se passe bien, tout en respectant la relation que vous souhaitez garder avec vos voyageurs. Vous avez une préférence sur ce point ? Parlons-en ensemble.</p>
+    <p class="hashtags">#conciergerie #confiance #locationcourtedurée #propriétaires #accompagnementpersonnalisé #relationclient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=10nWeDb2ZqM224COvCK4zJHB3Ihm0xIfl&sz=w1200" alt="BATCH_20261203_0015_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Minuit approche, et une coupe les attend déjà</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Minuit approche, une coupe vous attend
+    </div>
+
+    <p class="caption">Pour ce couple arrivé juste avant le réveillon, j'avais préparé une petite surprise : une coupe de champagne posée sur la table avec un mot griffonné à la main, leur souhaitant une belle entrée dans la nouvelle année. Rien de spectaculaire, mais assez pour poser une ambiance différente dès les premières minutes dans le logement. Ce genre d'attention simple change souvent la façon dont un séjour commence, et donne le ton pour la suite. J'aime particulièrement préparer ces moments de fin d'année, chargés d'émotion et d'envie de nouveauté. Et vous, comment aimez-vous célébrer le passage à la nouvelle année : au calme ou en grande fête ?</p>
+    <p class="hashtags">#nouvelan2027 #séjourromantique #conciergerie #expériencevoyageur #réveillon #momentàdeux</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1t5aWyX3Py-vxaEjU3UB2cuOKrgdRGh0z&sz=w1200" alt="BATCH_20261203_0015_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Janvier, le moment idéal pour se lancer ? Oui, et voici pourquoi</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Janvier, le bon moment pour se lancer
+    </div>
+
+    <p class="caption">Beaucoup de propriétaires pensent qu'il faut attendre le printemps ou l'été pour commencer à valoriser leur logement. En réalité, janvier est souvent un excellent moment pour démarrer un accompagnement : c'est une période plus calme qui permet de prendre le temps de bien préparer le logement, d'ajuster les photos, les descriptions et l'organisation avant la reprise de la demande. Il n'existe pas vraiment de mauvaise saison pour se lancer, seulement le bon moment pour vous, celui où vous vous sentez prêt à être accompagné sereinement. Si janvier est pour vous l'occasion de faire ce pas, je suis disponible pour en discuter et avancer ensemble, à votre rythme. Vous vous posez des questions sur le bon moment pour démarrer ? Écrivez-moi, j'y répondrai avec plaisir.</p>
+    <p class="hashtags">#conciergerie #locationcourtedurée #propriétaires #confiance #nouvelleannée #sereinement</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1zpD4e5obip3L43IAof8bdhuKPb_aWL4S&sz=w1200" alt="BATCH_20261203_0015_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261203_0015_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Une nouvelle version de l'option romantique, pensée pour janvier</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      L'option romantique version hiver
+    </div>
+
+    <p class="caption">Pour démarrer l'année en douceur, j'ai imaginé une déclinaison hivernale de l'option romantique : une bougie parfumée aux notes d'épices, un petit livret avec des idées de balades au calme dans la région, et un mot glissé sous l'oreiller pour prolonger la surprise jusqu'au soir. L'idée est de créer une ambiance intime et chaleureuse, adaptée à cette période plus tranquille de l'année, loin de l'effervescence des fêtes. C'est une option pensée pour les couples qui souhaitent s'offrir une parenthèse à deux, sans artifice, juste de la douceur et de l'attention. Envie d'en savoir plus sur cette option pour votre prochain séjour ? Contactez-moi pour en discuter.</p>
+    <p class="hashtags">#optionromantique #séjouràdeux #conciergerie #cocooning #débutdannée #expériencevoyageur</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1S8cdlhWFQfMEVB7pg9j378Jc7UMIu5zOV50iM91zNP8">
+      <input type="hidden" name="post_id" value="BATCH_20261203_0015_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261203_0015">
+      <input type="hidden" name="token" value="20260929_094814">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
