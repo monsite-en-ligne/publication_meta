@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1tiypBHASR_5teTFijqE-rRImrtxxN4a2&sz=w1200" alt="BATCH_20261211_0012_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Le rangement, grand oublié de la déco</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Le rangement pensé dès la conception
+    </div>
+
+    <p class="caption">On pense souvent rangement en dernier, une fois la déco choisie. Pourtant c'est souvent l'inverse qui fonctionne le mieux. Un espace bien pensé intègre le rangement dès la conception, pas comme une contrainte à caser après coup. Cela évite le désordre visuel, simplifie le quotidien et permet de garder un intérieur agréable sans y penser en permanence. Et contrairement à ce qu'on imagine, cela ne demande pas forcément de gros travaux : parfois un meuble bien placé ou une cloison repensée suffit à changer la donne. C'est tout l'enjeu d'un regard professionnel sur l'espace disponible. Vous avez l'impression de manquer de rangement chez vous ? Parlons-en ensemble.</p>
+    <p class="hashtags">#designinterieur #rangementmalin #amenagementinterieur #decoreunion #architectureinterieure #optimisationespace #havenconcept</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1ShZN5hQBQo8OrIdMbmBT1F6K4QAgJBGx&sz=w1200" alt="BATCH_20261211_0012_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Hésiter avant de se lancer, c'est tout à fait légitime</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Hésiter, c'est normal et légitime
+    </div>
+
+    <p class="caption">Beaucoup de propriétaires reportent leur projet parce qu'ils ont peur de perdre le contrôle une fois le chantier lancé, ou de s'engager dans quelque chose de flou. C'est une inquiétude qu'on comprend parfaitement. C'est justement pour ça qu'un cadrage clair dès le départ fait toute la différence : on définit ensemble les besoins, les priorités et les grandes lignes du projet avant d'avancer. Vous savez ce qui va se passer, dans quel ordre, et vous gardez un oeil sur chaque étape. Se lancer ne veut pas dire tout lâcher d'un coup, mais avancer avec des repères clairs. Si vous hésitez encore, on peut simplement en discuter pour voir ce qui vous freine réellement.</p>
+    <p class="hashtags">#renovationinterieur #confiance #projetdeco #accompagnementclient #havenconcept #reunion974</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1TFYYfEBFgAXcXKRuVgq4LTGXNv4phEas&sz=w1200" alt="BATCH_20261211_0012_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>La chambre d'amis qui ne servait plus vraiment</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Cette chambre dort moins, elle travaille
+    </div>
+
+    <p class="caption">Avec le télétravail qui s'installe durablement et les enfants qui grandissent, beaucoup de propriétaires se retrouvent avec une pièce sous-utilisée qui pourrait servir à bien plus. C'est exactement le cas de ce projet : une chambre d'amis peu occupée transformée en bureau polyvalent, capable d'accueillir aussi bien le travail que les visites occasionnelles. L'idée n'était pas de tout reconstruire, mais de repenser l'agencement pour que la pièce réponde à plusieurs usages sans perdre en confort. Ce genre de transformation montre bien qu'on peut gagner en fonctionnalité sans changer de logement. Vous avez une pièce qui ne sert plus à grand-chose en ce moment ? Elle a peut-être un autre potentiel à révéler.</p>
+    <p class="hashtags">#avantapres #bureauathome #amenagementinterieur #teletravail #decoreunion #havenconcept</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=13zxJUZx6hTMWUCkmD5MAZK3NvX8vPhFT&sz=w1200" alt="BATCH_20261211_0012_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>L'orientation de votre logement change tout, ou presque</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      L'ORIENTATION CHANGE TOUT CHEZ VOUS
+    </div>
+
+    <p class="caption">À la Réunion, l'exposition au soleil et aux vents n'est pas un détail à prendre à la légère dans un projet d'aménagement. Une pièce exposée en plein sud ne se pense pas comme une pièce côté ouest, et cela influence directement la disposition des espaces de vie, le placement du mobilier ou encore les zones de passage. Un salon trop exposé peut vite devenir inconfortable aux heures chaudes, tandis qu'une chambre mal orientée peut manquer de fraîcheur le soir. Prendre en compte ces éléments dès la conception permet d'éviter des ajustements après coup, et de profiter pleinement de son intérieur toute l'année. Connaissez-vous bien l'orientation de votre logement et son impact sur votre confort au quotidien ?</p>
+    <p class="hashtags">#reunion974 #architectureinterieure #climattropical #amenagementinterieur #designinterieur #havenconcept</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1T1bGa2gGmjA3Iu5K5BVYffw7tCd_J9iz&sz=w1200" alt="BATCH_20261211_0012_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-12</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>La première rencontre, voici concrètement ce qu'il s'y passe</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      La première rencontre, en toute simplicité
+    </div>
+
+    <p class="caption">Beaucoup imaginent que le premier échange est un moment un peu intimidant, où il faut déjà savoir exactement ce qu'on veut. En réalité, c'est surtout un moment d'écoute. On discute de votre quotidien dans le logement, de ce qui vous gêne, de ce que vous aimeriez changer et de vos contraintes, qu'elles soient pratiques ou liées à votre rythme de vie. Cet échange permet de poser les bases du projet sans pression, et de voir ensemble si une collaboration a du sens. Il n'y a pas d'engagement immédiat, juste une prise de contact pour mieux comprendre vos besoins réels. Si vous vous demandez par où commencer, ce premier échange est justement fait pour ça. Envie d'en savoir plus sur votre projet ?</p>
+    <p class="hashtags">#premierrendezvous #accompagnementclient #designinterieur #reunion974 #havenconcept #confiance</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1-W6dCM55iq_74nzKf4Vt5KPskspgPheZ&sz=w1200" alt="BATCH_20261211_0012_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-14</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Deux façons d'aborder un chantier, deux résultats très différents</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Deux chemins, deux résultats différents
+    </div>
+
+    <p class="caption">Un projet improvisé avance souvent décision après décision, au fil du chantier, ce qui multiplie les ajustements et les surprises en cours de route. Un projet bien cadré, lui, part d'une vision claire dès le début : les besoins sont définis, les priorités établies, et chaque choix s'inscrit dans une logique globale plutôt qu'au coup par coup. Cela ne veut pas dire que tout est figé, mais que les imprévus sont mieux anticipés et donc mieux gérés. Sur la durée, cette préparation en amont évite bien des allers-retours inutiles et protège votre budget des dérives qu'on ne voit pas toujours venir. Un bon cadrage, c'est souvent la différence entre un chantier serein et un chantier stressant. Et vous, comment avez-vous abordé vos précédents projets ?</p>
+    <p class="hashtags">#budgetrenovation #projetdeco #cadragebudgetaire #renovationinterieur #havenconcept #reunion974</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1O-TS_d2fr49EUUJbxBnd41x5b-RO0rtz&sz=w1200" alt="BATCH_20261211_0012_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-19</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Changer son intérieur sans toucher un seul mur, c'est possible</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Transformer son intérieur sans aucun travaux
+    </div>
+
+    <p class="caption">On associe souvent la transformation d'un intérieur à des travaux, alors qu'il existe de nombreux leviers accessibles sans rien casser ni repeindre dans l'urgence. Le choix des couleurs, l'agencement du mobilier existant, le placement des éclairages ou encore quelques accessoires bien choisis peuvent complètement changer la perception d'une pièce. C'est tout l'intérêt du coaching déco à distance : un regard extérieur et professionnel sur ce que vous avez déjà, pour en tirer le meilleur sans engager de chantier. Que vous soyez à Saint-Denis, dans le sud ou ailleurs sur l'île, cette solution s'adapte à votre quotidien. Si votre intérieur vous semble figé sans que vous sachiez pourquoi, c'est peut-être le bon moment pour en discuter.</p>
+    <p class="hashtags">#coachingdeco #decoreunion #conseildeco #amenagementinterieur #reunion974 #havenconcept</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1Weucb10AS1Lfh2bjYoG8mhCGZN6aFKnj&sz=w1200" alt="BATCH_20261211_0012_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-21</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261211_0012_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Il y a une matière qu'on retrouve dans presque chaque projet en ce moment</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      LA MATIÈRE QUI REVIENT PARTOUT
+    </div>
+
+    <p class="caption">En travaillant sur différents intérieurs récemment, on remarque certains choix qui reviennent plus souvent que d'autres chez nos clients réunionnais. Les matières naturelles, comme le bois clair ou les fibres végétales, séduisent particulièrement en ce moment, sans doute pour leur côté chaleureux et leur capacité à bien vieillir avec le climat local. Ce n'est pas une tendance imposée, mais plutôt une préférence qui s'observe au fil des échanges et des choix faits ensemble. Cela montre aussi que la déco reflète souvent un mode de vie et une envie de simplicité. Et vous, y a-t-il une matière ou un objet qui vous attire particulièrement en ce moment chez vous ? Dites-le-nous en commentaire.</p>
+    <p class="hashtags">#tendancedeco #decoreunion #matierenaturelle #inspirationinterieur #havenconcept #reunion974</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1dR-wc9AfJDbf6B-HzFQpEtaGmzzSd2gWt01w6nluiUA">
+      <input type="hidden" name="post_id" value="BATCH_20261211_0012_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261211_0012">
+      <input type="hidden" name="token" value="20260911_212712">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
