@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1dCGf4jDvWtTQtn2dZgLzNiwrnNnnV519&sz=w1200" alt="BATCH_20261216_0009_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-22</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Derrière l'écran, un système pensé dans les moindres détails</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      CE QUI SE CACHE DERRIÈRE L'ÉCRAN
+    </div>
+
+    <p class="caption">Un SmartConnect, ce n'est pas qu'un simple écran tactile posé sur votre tableau de bord. Derrière la surface, on retrouve un processeur dédié, une connectique pensée pour limiter les interférences et un système de gestion thermique qui évite la surchauffe lors des longs trajets. C'est cette combinaison de composants qui garantit une interface fluide, sans ralentissement ni coupure intempestive. Chez Plugdrive, on sélectionne chaque pièce avec exigence, car la fiabilité d'un boîtier se joue avant tout à l'intérieur, pas seulement sur l'écran. Comprendre ce qui se cache derrière la technologie permet aussi de mieux comprendre pourquoi certains boîtiers tiennent dans le temps et d'autres non. Si vous voulez en savoir plus sur le fonctionnement interne du SmartConnect, n'hésitez pas à nous poser vos questions en commentaire.</p>
+    <p class="hashtags">#CarPlay #SmartConnect #Plugdrive #TechAuto #InnovationAuto #VoitureConnectee #ExpertiseAuto</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=18sGfOnH3IFI_MogxYNmDHK9zncXXytei&sz=w1200" alt="BATCH_20261216_0009_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-24</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Pluie, nuit, route inconnue : ce moment où chaque information compte</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Chaque information compte, même sous la pluie
+    </div>
+
+    <p class="caption">Conduire de nuit sous la pluie demande une concentration particulière. La visibilité est réduite, les repères visuels changent et chaque seconde d'inattention pèse plus lourd. Dans ces conditions, avoir une navigation claire et un écran lisible fait une vraie différence dans la gestion du trajet. Le SmartConnect affiche les indications de façon nette, avec un contraste pensé pour rester visible même dans l'obscurité, ce qui permet de garder les yeux sur la route plus longtemps. Cela ne remplace pas la prudence du conducteur, mais cela limite les sources de distraction inutiles. Beaucoup de nos clients nous partagent ce type de situation où un détail d'ergonomie a changé leur confort de conduite. Et vous, avez-vous déjà vécu un trajet difficile où une meilleure visibilité aurait tout changé ?</p>
+    <p class="hashtags">#SecuriteRoutiere #ConduiteDeNuit #SmartConnect #Plugdrive #CarPlay #ConduiteSereine</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1UssBx__isJKHZi0ixv-vBzRHPgxp-fPN&sz=w1200" alt="BATCH_20261216_0009_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-29</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Votre autoradio d'origine reste en place, promis</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Votre autoradio d'origine reste en place
+    </div>
+
+    <p class="caption">Une question revient souvent : est-ce que le SmartConnect va remplacer ou modifier mon autoradio existant ? La réponse est non. Le SmartConnect vient en complément de votre installation audio actuelle, sans aucune intervention sur le système d'origine de votre véhicule. Il se branche simplement et fonctionne de façon indépendante, ce qui évite tout démontage ou bidouillage technique. Cela permet de profiter de CarPlay sans renoncer à l'équipement déjà en place, ni prendre le risque d'abîmer l'électronique embarquée. C'est pensé pour s'adapter à votre véhicule, pas l'inverse. Cette approche rassure particulièrement les conducteurs attachés à leur ancien système, qui craignent souvent de devoir tout changer pour gagner en confort. Si vous avez un doute sur votre configuration précise, parlez-nous de votre véhicule en message privé.</p>
+    <p class="hashtags">#Autoradio #CarPlay #Compatibilite #Plugdrive #SmartConnect #VoitureAncienne</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1N6MjBypcuEWXoHZ0fhak7tBOCTT_OUj4&sz=w1200" alt="BATCH_20261216_0009_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2026-12-31</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Pourquoi on ne vend pas le SmartConnect en grande surface</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Pourquoi pas en grande surface
+    </div>
+
+    <p class="caption">On nous demande parfois pourquoi le SmartConnect n'est pas disponible dans les grandes enseignes. Le choix est volontaire. La vente directe nous permet de garder la main sur le conseil apporté à chaque client, sur la qualité du suivi après-achat et sur la compréhension réelle des besoins liés à chaque véhicule. En grande distribution, le produit devient souvent une référence parmi d'autres, sans accompagnement ni expertise technique associée. Chez Plugdrive, on préfère prendre le temps d'expliquer, de répondre aux questions et d'assurer un service cohérent du premier contact jusqu'à l'utilisation quotidienne du produit. Ce n'est pas un argument marketing, c'est une organisation pensée pour la fiabilité de la relation client. On préfère construire une confiance durable plutôt que multiplier les points de vente. Dites-nous en commentaire ce qui compte le plus pour vous dans ce type d'accompagnement.</p>
+    <p class="hashtags">#VenteDirecte #Plugdrive #ExpertiseAuto #SmartConnect #ServiceClient #ConfianceClient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1DZzRdIdKaQI3IG68t8Npdsc1v79KoSVK&sz=w1200" alt="BATCH_20261216_0009_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-05</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Vos mains sur le volant, votre voix pour tout gérer</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Vos mains sur le volant, votre voix commande
+    </div>
+
+    <p class="caption">Changer de musique, répondre à un appel ou lancer un itinéraire ne devrait jamais nécessiter de quitter la route des yeux. C'est tout l'intérêt des commandes vocales intégrées au SmartConnect. En utilisant simplement votre voix, vous pouvez gérer la navigation, les appels ou les messages sans manipuler l'écran en conduisant. Cette approche limite les gestes inutiles et réduit les moments où l'attention se détourne de la conduite. Ce n'est pas une solution miracle, mais un outil pensé pour accompagner une conduite plus posée, surtout sur des trajets longs ou en milieu urbain dense. L'objectif reste le même depuis le début : garder le conducteur concentré sur l'essentiel, la route. Si vous utilisez déjà des commandes vocales dans votre véhicule, partagez-nous votre expérience en commentaire.</p>
+    <p class="hashtags">#SecuriteRoutiere #CommandeVocale #SmartConnect #Plugdrive #ConduiteSereine #CarPlay</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1Y2JeEco2TdHK66zXbXKmr3Cjx9Sw9MMT&sz=w1200" alt="BATCH_20261216_0009_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-07</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Ce que couvre vraiment la garantie, sans flou ni petites lignes</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Ce que couvre vraiment votre garantie
+    </div>
+
+    <p class="caption">La garantie du SmartConnect couvre les défauts de fabrication ainsi que les dysfonctionnements liés à un usage normal du produit, comme un problème d'allumage, un écran qui ne répond plus ou un souci de connectique interne. Elle ne couvre pas les dommages résultant d'une mauvaise manipulation, d'un choc externe ou d'une utilisation non conforme aux recommandations d'installation. L'objectif est d'être parfaitement transparent sur ce qui est pris en charge, pour éviter toute mauvaise surprise après l'achat. En cas de souci couvert, notre service client vous accompagne étape par étape pour le diagnostic et la prise en charge. Cette clarté fait partie de notre façon de travailler, car un produit technique mérite des conditions tout aussi claires. Si vous avez une question précise sur un cas particulier, écrivez-nous en message privé.</p>
+    <p class="hashtags">#Garantie #Plugdrive #SmartConnect #ServiceApresVente #Transparence #ConfianceClient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1_9zeDSuD9Y2ZKhsnsr4YV0g9zKkaytiK&sz=w1200" alt="BATCH_20261216_0009_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-12</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Utilitaire, véhicule pro : le SmartConnect tient la cadence</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Conçu pour tenir la cadence professionnelle
+    </div>
+
+    <p class="caption">Un véhicule utilitaire n'a pas les mêmes contraintes qu'une voiture personnelle. Usage quotidien intensif, longues heures de route, démarrages fréquents : l'équipement embarqué doit suivre ce rythme sans faiblir. Le SmartConnect a été pensé pour s'adapter à ce type d'usage professionnel, avec une installation simple qui ne nécessite aucune modification lourde du véhicule. Que ce soit pour un artisan qui enchaîne les chantiers ou un livreur qui multiplie les trajets, l'objectif reste d'apporter une navigation claire et une gestion mains libre adaptée à un usage répété. La fiabilité dans la durée est un critère essentiel pour ce type de conducteur, qui n'a pas de marge pour un équipement capricieux. C'est pourquoi chaque composant est pensé pour résister à un usage soutenu. Vous utilisez un véhicule professionnel au quotidien ? Dites-nous quels sont vos besoins principaux en commentaire.</p>
+    <p class="hashtags"></p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1yyN0dBTCTof3rx6oXTC0rmrpSuBp3s2t&sz=w1200" alt="BATCH_20261216_0009_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-14</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261216_0009_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Plein soleil, écran toujours lisible : voici la différence</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Plein soleil, écran toujours lisible
+    </div>
+
+    <p class="caption">Un smartphone posé sur le tableau de bord devient souvent illisible dès que le soleil tape directement dessus, obligeant à plisser les yeux ou à chercher un angle improbable pour voir l'écran. Le SmartConnect a été conçu avec une luminosité adaptée pour rester lisible même en plein ensoleillement, grâce à un écran positionné à un angle pensé pour limiter les reflets. Cette différence paraît minime, mais elle change concrètement le confort de lecture pendant la conduite, surtout lors des trajets en milieu de journée ou en été. L'idée n'est pas de promettre une lisibilité parfaite en toutes circonstances, mais d'apporter une amélioration tangible par rapport à un téléphone classique mal positionné. C'est ce type de détail qui, mis bout à bout, améliore réellement le confort au volant. Avez-vous déjà eu du mal à lire votre téléphone en pleine conduite ensoleillée ? Partagez votre expérience en commentaire.</p>
+    <p class="hashtags">#SmartConnect #Plugdrive #CarPlay #ConfortDeConduite #DemonstrationProduit #VoitureConnectee</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="16oqiyshGunJ3Cp1uT2lCTkesoOXZu9w8ZJE9ZNGr_Jc">
+      <input type="hidden" name="post_id" value="BATCH_20261216_0009_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261216_0009">
+      <input type="hidden" name="token" value="20260827_113726">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
