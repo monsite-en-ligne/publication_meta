@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation posts Instagram</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .page-header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4b5563;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .post-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #111827;
+      border: 1px solid #e5e7eb;
+    }
+
+    .post-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-content {
+      padding: 4px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge.date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge.status {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .badge.remaining {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .post-content h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .integrated-title {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .integrated-title strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .caption {
+      margin: 0 0 16px;
+      line-height: 1.6;
+      color: #374151;
+      font-size: 15px;
+      white-space: 
+      pre-wrap;
+    }
+
+    .hashtags {
+      margin: 0 0 20px;
+      color: #2563eb;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      background: #111827;
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    button[data-action="validate"] {
+      background: #16a34a;
+    }
+
+    button[data-action="change_image"] {
+      background: #7c3aed;
+    }
+
+    button[data-action="change_text"] {
+      background: #2563eb;
+    }
+
+    button[data-action="change_text_image"] {
+      background: #dc2626;
+    }
+
+    .button-disabled,
+    button:disabled {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .modification-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .modification-note.visible {
+      display: block;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-status.sending {
+      display: block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .post-card {
+        grid-template-columns: 1fr;
+      }
+
+      .post-preview {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .page-header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 14px 46px;
+      }
+
+      .post-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .post-content h2 {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1>Vos posts Instagram à valider</h1>
+      <p>
+        Voici les publications statiques générées pour le mois.
+        Chaque visuel est pensé comme une publication finale prête à être publiée.
+        Vous pouvez valider chaque post ou demander une modification.
+      </p>
+    </div>
+
+    <div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1lIVU1QhAMVf3LsEnegP6pwiAl0oKEBEe&sz=w1200" alt="BATCH_20261231_0012_P01" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-12</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P01</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Première impression de Rennes, premier trajet en toute sérénité</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Votre arrivée à Rennes, en toute sérénité
+    </div>
+
+    <p class="caption">Arriver dans une ville qu on ne connaît pas, c est déjà suffisant comme aventure. Pas besoin d y ajouter l incertitude du transport. Que ce soit à la descente du train ou à la sortie de l aéroport, un chauffeur vous attend pour vous conduire directement vers votre hébergement, sans détour ni perte de temps. C est aussi l occasion d avoir quelques repères sur la ville, les bonnes adresses, les distances entre les quartiers. Pour les visiteurs de passage comme pour les professionnels en déplacement, ce premier trajet donne souvent le ton du séjour. Autant qu il soit agréable et sans accroc. La réservation se fait simplement depuis le site ou l application, avant même d atterrir. Vous préparez un séjour à Rennes prochainement ? Pensez à réserver votre trajet d arrivée à l avance.</p>
+    <p class="hashtags">#VTCRennes #RennesTourisme #TransportRennes #ChauffeurPrivé #VisiteRennes #MySamVTC #RennesVoyage</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P01">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1QjGfx2NZLhAvJjtj3OiH3Gs0iMHk0Ofv&sz=w1200" alt="BATCH_20261231_0012_P02" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-14</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P02</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Derrière chaque trajet, un cadre professionnel qui protège aussi le client</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un cadre professionnel qui vous protège
+    </div>
+
+    <p class="caption">On ne monte pas à bord n importe comment. Chaque trajet effectué avec mysamvtc s inscrit dans un cadre professionnel réfléchi, pensé pour que le client voyage en toute tranquillité, sans avoir à s en soucier. Ce n est pas quelque chose qui se voit forcément au premier coup d œil, mais c est ce qui fait la différence entre un simple trajet et un service sur lequel on peut vraiment compter. Pas besoin d entrer dans les détails administratifs pour comprendre l essentiel : un service encadré, c est un service fiable. Et la fiabilité, c est justement ce qui permet à un client de revenir sans hésiter, trajet après trajet. Si la confiance est un critère important pour vous dans le choix d un chauffeur, c est le moment d en discuter.</p>
+    <p class="hashtags">#VTCRennes #ConfianceClient #ChauffeurProfessionnel #TransportSécurisé #MySamVTC #ServicePremium</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P02">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1UgH0j2JerM17kdXYmifR-DK6aklNSI35&sz=w1200" alt="BATCH_20261231_0012_P03" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-19</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P03</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un mariage, un séminaire, une sortie en famille, ça s organise aussi côté transport</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Vos évènements méritent un transport organisé
+    </div>
+
+    <p class="caption">Certains trajets sortent du cadre habituel. Un mariage à prévoir, un séminaire d entreprise, un déplacement familial à plusieurs, et soudain la question du transport devient un vrai sujet d organisation. Dans ces cas-là, mieux vaut anticiper plutôt que de gérer ça à la dernière minute. Le site mysamvtc.fr permet justement de préparer ce type de trajet en amont, en précisant le nombre de passagers, les horaires et les contraintes particulières de l évènement. L idée est simple : que le transport ne devienne jamais la source de stress dans un moment qui devrait rester agréable. Un simple message ou une simulation en ligne suffit pour commencer à poser les bases de l organisation. Vous préparez un évènement prochainement ? Faites le point sur vos besoins en transport dès maintenant.</p>
+    <p class="hashtags">#VTCRennes #OrganisationEvenement #MariageRennes #TransportGroupe #MySamVTC #RennesEvent</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P03">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=13hb4YMgPCwcHpP4GmLNZAbDGzLaTdx4C&sz=w1200" alt="BATCH_20261231_0012_P04" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-21</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P04</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Un rendez vous médical se vit déjà avec assez d attention, le trajet n a pas à en rajouter</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Un trajet serein, même pour l'essentiel
+    </div>
+
+    <p class="caption">Se rendre à un rendez vous médical, qu il soit ponctuel ou régulier, demande déjà une certaine organisation. Le transport ne devrait pas venir ajouter une difficulté supplémentaire à ce moment. C est pourquoi certains clients choisissent de confier ce type de trajet à un chauffeur de confiance, capable d assurer une prise en charge ponctuelle, discrète et sans stress supplémentaire. Que ce soit pour un rendez vous unique ou pour des trajets qui reviennent régulièrement, la même attention est apportée à chaque fois : respect des horaires, discrétion et confort pendant le trajet. Ce sont souvent les petits détails qui font la différence dans ces moments particuliers. Si ce type de trajet fait partie de votre quotidien, n hésitez pas à vous renseigner sur les disponibilités.</p>
+    <p class="hashtags">#VTCRennes #TransportMédical #RennesSanté #ChauffeurPrivé #MySamVTC #RennesMétropole</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P04">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=167YNHVFuRO6W3e3Nkmi6nNb4uhKyCe56&sz=w1200" alt="BATCH_20261231_0012_P05" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-26</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P05</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Certaines entreprises ne cherchent plus de chauffeur, elles en ont déjà un</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Elles n'ont plus besoin de chercher
+    </div>
+
+    <p class="caption">Au fil des trajets, une relation différente se construit avec certaines entreprises. Ce ne sont plus de simples courses ponctuelles mais une habitude de confiance qui s installe pour les déplacements de leurs collaborateurs. Ces entreprises savent qu elles peuvent compter sur une prise en charge ponctuelle, professionnelle et discrète, sans avoir à revérifier chaque détail à chaque réservation. C est justement ce type de relation qui donne tout son sens au service : un chauffeur qui connaît les habitudes, les préférences et les exigences d un client régulier. Cette confiance mutuelle se construit avec le temps, trajet après trajet. Si votre entreprise recherche une solution de transport fiable pour ses collaborateurs, c est l occasion d en parler.</p>
+    <p class="hashtags">#VTCRennes #TransportEntreprise #ChauffeurProfessionnel #MySamVTC #RennesBusiness #ServicePremium</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P05">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=13jn_KWhbtsJFoXYdsYisICMCMl_cLSl1&sz=w1200" alt="BATCH_20261231_0012_P06" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-01-28</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P06</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Le prix affiché à la simulation, c est le prix final, sans surprise à l arrivée</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Le prix affiché est le prix final
+    </div>
+
+    <p class="caption">Une question revient souvent : est ce que le tarif donné par la simulation en ligne correspond vraiment au prix final ? La réponse est simple, oui. Le montant affiché sur mysamvtc.fr tient compte de l ensemble du trajet, de la prise en charge jusqu à la destination, sans frais caché qui viendrait s ajouter en cours de route. C est justement l intérêt de cet outil : donner une vision claire et honnête du coût avant même de réserver, pour que chaque client sache précisément à quoi s attendre. Pas de mauvaise surprise, pas de calcul flou à l arrivée. Juste un tarif transparent, basé sur des critères précis liés au trajet demandé. Si le prix est votre principale question avant de réserver, faites directement une simulation en ligne pour obtenir une réponse immédiate.</p>
+    <p class="hashtags">#VTCRennes #TarifTransparent #SimulationPrix #MySamVTC #RennesVTC #TransportFiable</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P06">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1RPD8p7bkysUtO10Pyu2Hqb4HTU9KHvk3&sz=w1200" alt="BATCH_20261231_0012_P07" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-02-02</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P07</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Chaque trajet appelle un véhicule différent, rien n est laissé au hasard</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Le bon véhicule pour chaque trajet
+    </div>
+
+    <p class="caption">Un trajet seul en centre ville ne demande pas les mêmes besoins qu un déplacement à plusieurs sur une longue distance. C est pourquoi le choix du véhicule ne se fait jamais à la légère. Nombre de passagers, quantité de bagages, distance à parcourir, contexte du déplacement : chaque élément entre en compte pour proposer un véhicule réellement adapté à la situation. L objectif reste toujours le même, offrir un confort cohérent avec le trajet demandé, que ce soit pour un rendez vous professionnel rapide ou un départ en vacances à plusieurs. Cette réflexion fait partie des détails qui ne se voient pas toujours, mais qui se ressentent une fois à bord. Vous avez un trajet particulier à prévoir ? Décrivez vos besoins pour obtenir une proposition adaptée.</p>
+    <p class="hashtags">#VTCRennes #ServicePremium #ChauffeurPrivé #ConfortRoute #MySamVTC #TransportRennes</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P07">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+<div class="post-card">
+  <div class="post-preview">
+    <img src="https://drive.google.com/thumbnail?id=1VKqRF85635CXdJro8oLCLJ0i7HD0VRN-&sz=w1200" alt="BATCH_20261231_0012_P08" />
+  </div>
+
+  <div class="post-content">
+    <div class="meta-row">
+      <span class="badge date">Date prévue : 2027-02-04</span>
+      <span class="badge status">À valider</span>
+      <span class="badge">BATCH_20261231_0012_P08</span>
+      <span class="badge remaining remaining-badge">1 modification restante</span>
+    </div>
+
+    <h2>Chaque avis laissé après une course aide à améliorer le trajet suivant</h2>
+
+    <div class="integrated-title">
+      <strong>Titre intégré dans le visuel</strong>
+      Votre avis améliore chaque trajet
+    </div>
+
+    <p class="caption">Après chaque course, l application mysamvtc permet de laisser un avis en quelques secondes. Ce n est pas un simple formulaire à remplir par habitude, ces retours ont une vraie utilité. Ils permettent d ajuster certains détails, de confirmer ce qui fonctionne bien et d identifier ce qui peut encore être amélioré dans le service proposé. C est aussi une façon pour les futurs clients de se faire une idée concrète du service avant même de réserver leur premier trajet. La transparence passe aussi par là, des retours honnêtes, visibles et pris en compte. Chaque avis contribue, à sa façon, à faire évoluer le service dans le bon sens. Si vous avez déjà voyagé avec mysamvtc, votre avis compte et peut être partagé directement depuis l application.</p>
+    <p class="hashtags">#VTCRennes #AvisClients #MySamVTC #ApplicationMobile #TransportRennes #ServiceClient</p>
+
+    <form
+      class="validation-form"
+      method="POST"
+      action="https://hook.eu2.make.com/holybarayo7yc3wu7j732maxnowwzci0"
+      target="hidden_webhook_frame"
+      data-version="1"
+    >
+      <input type="hidden" name="client_id" value="1YPGAy3OzTA2Xz3O6wNjTOwX7MzTG5BGHcdaHhwDXtPM">
+      <input type="hidden" name="post_id" value="BATCH_20261231_0012_P08">
+      <input type="hidden" name="batch_id" value="BATCH_20261231_0012">
+      <input type="hidden" name="token" value="20260908_205926">
+      <input type="hidden" name="action" value="">
+
+      <textarea name="feedback" placeholder="Commentaire si vous souhaitez une modification"></textarea>
+
+      <div class="buttons">
+        <button type="submit" data-action="validate">Valider</button>
+        <button type="submit" class="modification-button" data-action="change_image" data-base-label="Changer le visuel">Changer le visuel</button>
+        <button type="submit" class="modification-button" data-action="change_text" data-base-label="Changer le texte">Changer le texte</button>
+        <button type="submit" class="modification-button" data-action="change_text_image" data-base-label="Changer texte + visuel">Changer texte + visuel</button>
+      </div>
+
+      <div class="modification-note"></div>
+      <div class="form-status"></div>
+    </form>
+  </div>
+</div>
+
+    <p class="footer-note">
+      Une fois un post validé, il sera considéré comme prêt pour la programmation et la publication.
+    </p>
+  </div>
+
+  <iframe name="hidden_webhook_frame" style="display:none;"></iframe>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll(".validation-form");
+
+      function pluralizeRemaining(remaining) {
+        if (remaining > 1) {
+          return remaining + " modifications restantes";
+        }
+        if (remaining === 1) {
+          return "1 modification restante";
+        }
+        return "0 modification restante";
+      }
+
+      function applyModificationState(form) {
+        const version = parseInt(form.getAttribute("data-version") || "1", 10);
+        const remaining = Math.max(0, 2 - version);
+
+        const textarea = form.querySelector("textarea");
+        const remainingBadge = form.querySelector(".remaining-badge");
+        const modificationButtons = form.querySelectorAll(".modification-button");
+        const modificationNote = form.querySelector(".modification-note");
+
+        if (remainingBadge) {
+          remainingBadge.textContent = pluralizeRemaining(remaining);
+        }
+
+        modificationButtons.forEach(function (button) {
+          const baseLabel = button.getAttribute("data-base-label") || button.textContent.trim();
+          button.textContent = baseLabel + " (" + remaining + ")";
+
+          if (remaining === 0) {
+            button.disabled = true;
+            button.classList.add("button-disabled");
+          } else {
+            button.disabled = false;
+            button.classList.remove("button-disabled");
+          }
+        });
+
+        if (remaining === 0) {
+          if (textarea) {
+            textarea.disabled = true;
+            textarea.placeholder = "Aucune modification automatique restante pour ce post.";
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.add("visible");
+            modificationNote.innerHTML = "Ce post a déjà utilisé sa modification automatique. Vous pouvez encore le valider, mais les boutons de modification sont désormais désactivés.";
+          }
+        } else {
+          if (textarea) {
+            textarea.disabled = false;
+          }
+
+          if (modificationNote) {
+            modificationNote.classList.remove("visible");
+          }
+        }
+
+        return remaining;
+      }
+
+      forms.forEach(function (form) {
+        let statusBox = form.querySelector(".form-status");
+
+        if (!statusBox) {
+          statusBox = document.createElement("div");
+          statusBox.className = "form-status";
+          form.appendChild(statusBox);
+        }
+
+        const actionInput = form.querySelector('input[name="action"]');
+        const actionButtons = form.querySelectorAll("button[data-action]");
+
+        applyModificationState(form);
+
+        actionButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (actionInput) {
+              actionInput.value = button.getAttribute("data-action");
+            }
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          const action = actionInput ? actionInput.value : "";
+          const remaining = applyModificationState(form);
+
+          if (action !== "validate" && remaining === 0) {
+            event.preventDefault();
+            statusBox.innerHTML = "Aucune modification automatique restante pour ce post.";
+            statusBox.className = "form-status error";
+            return;
+          }
+
+          const textarea = form.querySelector("textarea");
+          const buttons = form.querySelector(".buttons");
+          const allButtons = form.querySelectorAll("button");
+          const statusBadge = form.closest(".post-card").querySelector(".badge.status");
+
+          statusBox.innerHTML = "Envoi en cours...";
+          statusBox.className = "form-status sending";
+
+          setTimeout(function () {
+            allButtons.forEach(function (button) {
+              button.disabled = true;
+              button.style.opacity = "0.6";
+              button.style.cursor = "not-allowed";
+            });
+          }, 50);
+
+          setTimeout(function () {
+            if (textarea) {
+              textarea.style.display = "none";
+            }
+
+            if (buttons) {
+              buttons.style.display = "none";
+            }
+
+            const modificationNote = form.querySelector(".modification-note");
+            if (modificationNote) {
+              modificationNote.style.display = "none";
+            }
+
+            if (action === "validate") {
+              statusBox.innerHTML = "Post validé ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Validé";
+              }
+            } else {
+              statusBox.innerHTML = "Demande envoyée ✅";
+
+              if (statusBadge) {
+                statusBadge.innerHTML = "Modification demandée";
+              }
+
+              const remainingBadge = form.querySelector(".remaining-badge");
+              if (remainingBadge) {
+                remainingBadge.textContent = "0 modification restante";
+              }
+            }
+
+            statusBox.className = "form-status success";
+          }, 900);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
